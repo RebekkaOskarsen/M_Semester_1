@@ -33,7 +33,7 @@ AFallingSignActor::AFallingSignActor()
 void AFallingSignActor::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	 
 	InitialRotation = SignSprite->GetComponentRotation();
 	InitialLocation = SignSprite->GetComponentLocation();
 	TriggerBox->OnComponentBeginOverlap.AddDynamic(this, &AFallingSignActor::OnTriggerBoxOverlapBegin);
@@ -52,7 +52,7 @@ void AFallingSignActor::OnTriggerBoxOverlapBegin(UPrimitiveComponent* Overlapped
 		bHasFallen = true;
 		FallElapsedTime = 0.f;
 
-		//This is to stop the sign to fall again
+		//If the player is still in the trigger box this is to stop the sign to fall again 
 		TriggerBox->SetGenerateOverlapEvents(false);
 	}
 }
