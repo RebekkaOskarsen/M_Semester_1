@@ -86,6 +86,7 @@ void APaperZDPlayerCharacter::Tick(float DeltaTime)
 	//Apply the new rotation to the camera boom
 	CameraBoom->SetRelativeRotation(CurrentRotation);
 
+	//Walking sound
 	if (WalkingAudioComponent && WalkingSound)
 	{
 		if (WalkingAudioComponent->Sound != WalkingSound)
