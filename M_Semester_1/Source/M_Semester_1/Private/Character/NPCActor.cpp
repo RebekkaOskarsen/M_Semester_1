@@ -2,6 +2,9 @@
 
 
 #include "Character/NPCActor.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/Character.h"
+#include "PaperZDPlayerCharacter.h"
 
 // Sets default values
 ANPCActor::ANPCActor()
@@ -16,12 +19,36 @@ void ANPCActor::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	CollisionCapsule = FindComponentByClass<UCapsuleComponent>();
+	if (CollisionCapsule)
+	{
+		CollisionCapsule->OnComponentBeginOverlap.AddDynamic(this, &ANPCActor::OnPlayerEnter);
+		CollisionCapsule->OnComponentEndOverlap.AddDynamic(this, &ANPCActor::OnPlayerExit);
+	}
+
 }
 
 // Called every frame
 void ANPCActor::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (bIsManuallyStopped)
+	{
+		if (PlayerActor)
+		{
+			//Rotates to face player
+			FVector DogLocation = GetActorLocation();
+			FVector PlayerLocation = PlayerActor->GetActorLocation();
+
+			PlayerLocation.Z = DogLocation.Z;
+
+			FRotator LookAtRotation = (PlayerLocation - DogLocation).Rotation();
+	/*		FRotator SmoothRotation = FMath::RInterpTo(GetActorRotation(), LookAtRotation, DeltaTime, 5.0f);
+			SetActorRotation(SmoothRotation);*/
+		}
+		return;
+	}
 
 	if (bIsPaused)
 	{
@@ -54,6 +81,24 @@ void ANPCActor::MoveToTargets(float DeltaTime)
 		bIsPaused = true;
 		PauseTimer = PauseDuration;
 		CurrentPatrolIndex = (CurrentPatrolIndex + 1) % TargetPoints.Num();
+	}
+}
+
+void ANPCActor::OnPlayerEnter(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (OtherActor && OtherActor->IsA<APaperZDCharacter>())
+	{
+		PlayerActor = OtherActor;
+		bIsManuallyStopped = true;
+	}
+}
+
+void ANPCActor::OnPlayerExit(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	if (OtherActor && OtherActor == PlayerActor)
+	{
+		bIsManuallyStopped = false;
+		PlayerActor = nullptr;
 	}
 }
 
