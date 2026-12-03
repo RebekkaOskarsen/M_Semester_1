@@ -6,6 +6,8 @@
 #include "GameFramework/Actor.h"
 #include "NPCActor.generated.h"
 
+class UCapsuleComponent;
+
 UCLASS()
 class ANPCActor : public AActor
 {
@@ -32,6 +34,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "NPC Patrol")
 	float PauseDuration = 5.0f;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Dog")
+	UCapsuleComponent* CollisionCapsule;
+
 private:
 	int32 CurrentPatrolIndex = 0;
 
@@ -40,4 +45,17 @@ private:
 	bool bIsPaused = false;
 
 	void MoveToTargets(float DeltaTime);
+
+	bool bIsManuallyStopped = false;
+
+	AActor* PlayerActor = nullptr;
+
+	UFUNCTION()
+	void OnPlayerEnter(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep,
+		const FHitResult& SweepResult);
+
+	UFUNCTION()
+	void OnPlayerExit(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+		UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 };
