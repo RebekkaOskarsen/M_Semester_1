@@ -36,7 +36,7 @@ public:
 	float PauseDuration = 0.0f;
 
 	UPROPERTY(EditAnywhere, Category = "NPC Patrol")
-	float StartPatrolDelay = 5.0f;
+	float StartPatrolDelay = 2.0f;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Dog")
 	UCapsuleComponent* CollisionCapsule;
