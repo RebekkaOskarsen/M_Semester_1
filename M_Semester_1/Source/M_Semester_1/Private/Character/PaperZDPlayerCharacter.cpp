@@ -12,7 +12,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundBase.h"
-
+#include "Gate/GateActor.h"
 
 
 APaperZDPlayerCharacter::APaperZDPlayerCharacter()
@@ -120,8 +120,48 @@ void APaperZDPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerI
 		EnhancedInputComponent->BindAction(ZoomAction, ETriggerEvent::Triggered, this, &APaperZDPlayerCharacter::Zoom);
 
 		EnhancedInputComponent->BindAction(PauseAction, ETriggerEvent::Started, this, &APaperZDPlayerCharacter::PauseMenu);
+
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &APaperZDPlayerCharacter::OnInteractPressed);
 	}
 
+}
+
+void APaperZDPlayerCharacter::OnInteractPressed()
+{
+	TArray<AActor*> OverlappingActors;
+	GetOverlappingActors(OverlappingActors);
+
+	for (AActor* Actor : OverlappingActors)
+	{
+		if (AGateActor* Gate = Cast<AGateActor>(Actor))
+		{
+			Gate->Interact(this);
+			return;
+		}
+	}
+
+	TArray<AActor*> Gates;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AGateActor::StaticClass(), Gates);
+
+	AGateActor* ClosestGate = nullptr;
+	float ClosestDistance = InteractionDistance * InteractionDistance;
+
+	for (AActor* Actor : Gates)
+	{
+		const float DistanceSquared = FVector::DistSquared2D(GetActorLocation(), Actor->GetActorLocation());
+
+		if (DistanceSquared < ClosestDistance)
+		{
+			ClosestDistance = DistanceSquared;
+			ClosestGate = Cast<AGateActor>(Actor);
+		}
+	}
+
+	if (ClosestGate)
+	{
+		ClosestGate->Interact(this);
+		return;
+	}
 }
 
 void APaperZDPlayerCharacter::Move(const FInputActionValue& Value)

@@ -49,8 +49,6 @@ void ANPCActor::Tick(float DeltaTime)
 				}
 				else 
 				{
-					UE_LOG(LogTemp, Warning, TEXT("No target points assigned for NPC patrol."));
-
 					CurrentState = EDogState::WitingForPlayer;
 
 					if (CollisionCapsule)
@@ -139,10 +137,15 @@ void ANPCActor::OnPlayerEnter(UPrimitiveComponent* OverlappedComp, AActor* Other
 
 	PlayerActor = PlayerCharacter;
 
+	PlayerCharacter->SetHasMetDog(true);
+
 	if (CollisionCapsule)
 	{
 		CollisionCapsule->SetGenerateOverlapEvents(false);
 	}
+
+	
+
 
 	//When Sunniva is done with dog cutscene, i will put cutscene here
 

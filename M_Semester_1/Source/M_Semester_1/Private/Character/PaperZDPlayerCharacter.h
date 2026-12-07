@@ -21,6 +21,8 @@ class UUserWidget;
 class UAudioComponent;
 class USoundBase;
 
+class AGateActor;
+
 UCLASS()
 class APaperZDPlayerCharacter : public APaperZDCharacter
 {
@@ -29,6 +31,10 @@ class APaperZDPlayerCharacter : public APaperZDCharacter
 public:
 	APaperZDPlayerCharacter();
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Progress")
+	bool bHasMetDog = false;
+
+	void SetHasMetDog(bool bMetDog) { bHasMetDog = bMetDog; }
 protected:
 	virtual void BeginPlay() override;
 
@@ -92,6 +98,16 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Audio")
 	TObjectPtr<USoundBase> WalkingSound;
+
+	void OnInteractPressed();
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Interaction")
+	float InteractionDistance = 150.f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Input")
+	TObjectPtr<UInputAction> InteractAction;
+
+
 
 private:
 	float TargetZoom = 1400.f;
